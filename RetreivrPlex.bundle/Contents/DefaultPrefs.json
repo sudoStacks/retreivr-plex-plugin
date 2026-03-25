@@ -1,0 +1,32 @@
+[
+  {
+    "id": "resolution_api_base_url",
+    "type": "text",
+    "label": "Resolution API Base URL",
+    "default": "http://localhost:8000"
+  },
+  {
+    "id": "resolution_api_key",
+    "type": "text",
+    "label": "Resolution API Key",
+    "default": ""
+  },
+  {
+    "id": "retreivr_core_base_url",
+    "type": "text",
+    "label": "Retreivr Core Base URL",
+    "default": "http://localhost:8000"
+  },
+  {
+    "id": "retreivr_core_api_key",
+    "type": "text",
+    "label": "Retreivr Core API Key",
+    "default": ""
+  },
+  {
+    "id": "request_timeout_seconds",
+    "type": "text",
+    "label": "Request Timeout Seconds",
+    "default": "8"
+  }
+]

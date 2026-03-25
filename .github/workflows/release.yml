@@ -1,0 +1,60 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Compute version
+        id: version
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          echo "version=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Stamp bundle metadata
+        shell: bash
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          python3 - <<PY
+          from pathlib import Path
+
+          version = "${VERSION}"
+          path = Path("RetreivrPlex.bundle/Contents/Info.plist")
+          text = path.read_text(encoding="utf-8")
+          text = text.replace(
+              "<key>CFBundleShortVersionString</key>\n  <string>0.1.0</string>",
+              "<key>CFBundleShortVersionString</key>\n  <string>%s</string>" % version,
+          )
+          text = text.replace(
+              "<key>CFBundleVersion</key>\n  <string>0.1.0</string>",
+              "<key>CFBundleVersion</key>\n  <string>%s</string>" % version,
+          )
+          path.write_text(text, encoding="utf-8")
+          PY
+
+      - name: Prepare bundle zip
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp -R RetreivrPlex.bundle dist/RetreivrPlex.bundle
+          cd dist
+          zip -rq RetreivrPlex.bundle.zip RetreivrPlex.bundle
+          cp RetreivrPlex.bundle.zip "RetreivrPlex.bundle-${{ github.ref_name }}.zip"
+
+      - name: Publish release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/RetreivrPlex.bundle.zip
+            dist/RetreivrPlex.bundle-${{ github.ref_name }}.zip
